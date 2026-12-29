@@ -1,4 +1,4 @@
-package java.androidmanager;
+package java.androidmanager.os;
 
 import android.app.WallpaperManager;
 import android.content.Context;

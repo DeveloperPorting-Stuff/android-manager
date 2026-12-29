@@ -1,4 +1,4 @@
-package java.androidmanager;
+package java.androidmanager.tools;
 
 import android.content.pm.PackageManager;
 import android.os.Build;

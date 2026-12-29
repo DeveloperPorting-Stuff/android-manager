@@ -1,4 +1,4 @@
-package java.androidmanager;
+package java.androidmanager.content;
 
 import android.os.Environment;
 import org.haxe.extension.Extension;

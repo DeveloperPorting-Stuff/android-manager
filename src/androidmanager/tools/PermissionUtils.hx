@@ -58,7 +58,7 @@ class PermissionUtils {
 
         if (_hasPermission == null) {
             try {
-                _hasPermission = JNICache.getStaticMethod("java/androidmanager/PermissionManager", "hasPermission", "(Ljava/lang/String;)Z");
+                _hasPermission = JNICache.getStaticMethod("java/androidmanager/tools/PermissionManager", "hasPermission", "(Ljava/lang/String;)Z");
             } catch(e:Dynamic) {
                 trace("JNI ERROR (hasPermission): " + e);
                 return false;
@@ -82,7 +82,7 @@ class PermissionUtils {
 
         if (_requestPermission == null) {
             try {
-                _requestPermission = JNICache.getStaticMethod("java/androidmanager/PermissionManager", "requestPermission", "(Ljava/lang/String;)V");
+                _requestPermission = JNICache.getStaticMethod("java/androidmanager/tools/PermissionManager", "requestPermission", "(Ljava/lang/String;)V");
             } catch(e:Dynamic) {
                 trace("JNI ERROR (requestPermission): " + e);
                 return;
@@ -105,7 +105,7 @@ class PermissionUtils {
 
         if (_hasPermissions == null) {
             try {
-                _hasPermissions = JNICache.getStaticMethod("java/androidmanager/PermissionManager", "hasPermissions", "([Ljava/lang/String;)Z");
+                _hasPermissions = JNICache.getStaticMethod("java/androidmanager/tools/PermissionManager", "hasPermissions", "([Ljava/lang/String;)Z");
             } catch(e:Dynamic) {
                 trace("JNI ERROR (hasPermissions): " + e);
                 return false;
@@ -129,7 +129,7 @@ class PermissionUtils {
 
         if (_requestPermissions == null) {
             try {
-                _requestPermissions = JNICache.getStaticMethod("java/androidmanager/PermissionManager", "requestPermissions", "([Ljava/lang/String;)V");
+                _requestPermissions = JNICache.getStaticMethod("java/androidmanager/tools/PermissionManager", "requestPermissions", "([Ljava/lang/String;)V");
             } catch(e:Dynamic) {
                 trace("JNI ERROR (requestPermissions): " + e);
                 return;

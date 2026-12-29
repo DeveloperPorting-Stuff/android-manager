@@ -14,7 +14,7 @@ class Interface {
      * @param msg The message to display on the screen.
      */
     public static function showToast(msg:String):Void {
-        var jni:Dynamic = JNICache.getStaticMethod("java/androidmanager/Interface", "showToast", "(Ljava/lang/String;)V");
+        var jni:Dynamic = JNICache.getStaticMethod("java/androidmanager/content/Interface", "showToast", "(Ljava/lang/String;)V");
         
         if (jni != null) {
             jni(msg);
@@ -29,7 +29,7 @@ class Interface {
      * @param onClose Optional callback function triggered when the button is pressed.
      */
     public static function showAlert(title:String, msg:String, btn:String = "OK", ?onClose:Void->Void):Void {
-        var jni:Dynamic = JNICache.getStaticMethod("java/androidmanager/Interface", "alert", 
+        var jni:Dynamic = JNICache.getStaticMethod("java/androidmanager/content/Interface", "alert", 
             "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/haxe/lime/HaxeObject;)V");
         
         if (jni != null) 
@@ -48,7 +48,7 @@ class Interface {
      * @param onNo The optional callback function to be executed upon clicking the negative button.
      */
     public static function showConfirm(title:String, msg:String, yesLabel:String, noLabel:String, onYes:Void->Void, ?onNo:Void->Void):Void {
-        var jni:Dynamic = JNICache.getStaticMethod("java/androidmanager/Interface", "confirm", 
+        var jni:Dynamic = JNICache.getStaticMethod("java/androidmanager/content/Interface", "confirm", 
             "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/haxe/lime/HaxeObject;Lorg/haxe/lime/HaxeObject;)V");
         
         if (jni != null) 
@@ -62,7 +62,7 @@ class Interface {
      * @param code The unique request code associated with the intent.
      */
     public static function requestSetting(action:String, code:Int = 1):Void {
-        var jni:Dynamic = JNICache.getStaticMethod("java/androidmanager/Interface", "navigate", "(Ljava/lang/String;I)V");
+        var jni:Dynamic = JNICache.getStaticMethod("java/androidmanager/content/Interface", "navigate", "(Ljava/lang/String;I)V");
         
         if (jni != null) {
             var fullAction = action.startsWith("android.settings.") ? action : "android.settings." + action;

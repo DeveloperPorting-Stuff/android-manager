@@ -1,4 +1,4 @@
-package java.androidmanager;
+package java.androidmanager.battery;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

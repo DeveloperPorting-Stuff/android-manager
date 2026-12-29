@@ -1,4 +1,4 @@
-package java.androidmanager;
+package java.androidmanager.content;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
