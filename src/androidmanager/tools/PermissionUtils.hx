@@ -12,10 +12,16 @@ import androidmanager.jni.JNICache;
 class PermissionUtils {
 
     #if android
-    private static var _hasPermission:Dynamic = null;
-    private static var _requestPermission:Dynamic = null;
-    private static var _hasPermissions:Dynamic = null;
-    private static var _requestPermissions:Dynamic = null;
+    private static inline var CLASS_NAME = "java/androidmanager/tools/PermissionManager";
+
+    private static function getMethod(name:String, signature:String):Dynamic {
+        try {
+            return JNICache.getStaticMethod(CLASS_NAME, name, signature);
+        } catch(e:Dynamic) {
+            trace("JNI ERROR (" + name + "): " + e);
+            return null;
+        }
+    }
 
     private static function formatPermission(permission:String):Null<String> {
         if (permission == null)
@@ -25,7 +31,7 @@ class PermissionUtils {
         if (permission.length == 0)
             return null;
 
-        return permission.indexOf("android.permission.") == 0
+        return permission.indexOf(".") != -1
             ? permission
             : "android.permission." + permission;
     }
@@ -56,15 +62,8 @@ class PermissionUtils {
         if (formattedPermission == null)
             return false;
 
-        if (_hasPermission == null) {
-            try {
-                _hasPermission = JNICache.getStaticMethod("java/androidmanager/tools/PermissionManager", "hasPermission", "(Ljava/lang/String;)Z");
-            } catch(e:Dynamic) {
-                trace("JNI ERROR (hasPermission): " + e);
-                return false;
-            }
-        }
-        return _hasPermission != null ? _hasPermission(formattedPermission) : false;
+        var method = getMethod("hasPermission", "(Ljava/lang/String;)Z");
+        return method != null ? method(formattedPermission) : false;
         #else
         return false;
         #end
@@ -74,22 +73,9 @@ class PermissionUtils {
      * Triggers the native Android permission request dialog for a single permission.
      * @param permission The Android permission string to request.
      */
-    public static function requestPermission(permission:String):Void {
-        #if android
-        var formattedPermission = formatPermission(permission);
-        if (formattedPermission == null)
-            return;
-
-        if (_requestPermission == null) {
-            try {
-                _requestPermission = JNICache.getStaticMethod("java/androidmanager/tools/PermissionManager", "requestPermission", "(Ljava/lang/String;)V");
-            } catch(e:Dynamic) {
-                trace("JNI ERROR (requestPermission): " + e);
-                return;
-            }
-        }
-        if (_requestPermission != null) _requestPermission(formattedPermission);
-        #end
+    @:deprecated("`requestPermission` is deprecated, use `requestPermissions`")
+    public static function requestPermission(permission:String, ?onResult:Array<String>->Array<String>->Void, ?onError:String->Void):Void {
+        requestPermissions(permission, onResult, onError);
     }
 
     /**
@@ -103,15 +89,8 @@ class PermissionUtils {
         if (formattedPermissions.length == 0)
             return false;
 
-        if (_hasPermissions == null) {
-            try {
-                _hasPermissions = JNICache.getStaticMethod("java/androidmanager/tools/PermissionManager", "hasPermissions", "([Ljava/lang/String;)Z");
-            } catch(e:Dynamic) {
-                trace("JNI ERROR (hasPermissions): " + e);
-                return false;
-            }
-        }
-        return _hasPermissions != null ? _hasPermissions(formattedPermissions) : false;
+        var method = getMethod("hasPermissions", "([Ljava/lang/String;)Z");
+        return method != null ? method(formattedPermissions) : false;
         #else
         return false;
         #end
@@ -119,23 +98,76 @@ class PermissionUtils {
 
     /**
      * Triggers the native Android permission request dialog for multiple permissions at once.
-     * @param permissions An array of Android permission strings to request.
+     * @param permissions A single Android permission string or an array of them.
      */
-    public static function requestPermissions(permissions:Array<String>):Void {
+    public static function requestPermissions(permissions:PermissionList, ?onResult:Array<String>->Array<String>->Void, ?onError:String->Void):Void {
         #if android
         var formattedPermissions = formatPermissions(permissions);
         if (formattedPermissions.length == 0)
             return;
 
-        if (_requestPermissions == null) {
-            try {
-                _requestPermissions = JNICache.getStaticMethod("java/androidmanager/tools/PermissionManager", "requestPermissions", "([Ljava/lang/String;)V");
-            } catch(e:Dynamic) {
-                trace("JNI ERROR (requestPermissions): " + e);
-                return;
-            }
-        }
-        if (_requestPermissions != null) _requestPermissions(formattedPermissions);
+        var method = getMethod("requestPermissions", "([Ljava/lang/String;Lorg/haxe/lime/HaxeObject;)V");
+        if (method != null) method(formattedPermissions, new PermissionListener(onResult, onError));
+        #end
+    }
+
+    public static function hasAllFilesAccess():Bool {
+        #if android
+        var method = getMethod("hasAllFilesAccess", "()Z");
+        return method != null ? method() : false;
+        #else
+        return false;
+        #end
+    }
+
+    public static function requestAllFilesAccess():Void {
+        #if android
+        var method = getMethod("requestAllFilesAccess", "()V");
+        if (method != null) method();
+        #end
+    }
+
+    public static function openAppSettings():Void {
+        #if android
+        var method = getMethod("openAppSettings", "()V");
+        if (method != null) method();
         #end
     }
 }
+
+abstract PermissionList(Array<String>) from Array<String> to Array<String> {
+    @:from static inline function fromString(permission:String):PermissionList {
+        return [permission];
+    }
+}
+
+#if android
+@:keep
+private class PermissionListener #if (lime >= "8.0.0") implements lime.system.JNI.JNISafety #end {
+    var result:Array<String>->Array<String>->Void;
+    var error:String->Void;
+
+    public function new(result:Array<String>->Array<String>->Void, error:String->Void) {
+        this.result = result;
+        this.error = error;
+    }
+
+    #if (lime >= "8.0.0")
+    @:runOnMainThread
+    #end
+    public function onResult(denied:String, blocked:String):Void {
+        if (result != null) result(split(denied), split(blocked));
+    }
+
+    #if (lime >= "8.0.0")
+    @:runOnMainThread
+    #end
+    public function onError(message:String):Void {
+        if (error != null) error(message);
+    }
+
+    function split(value:String):Array<String> {
+        return value == "" ? [] : value.split("\n");
+    }
+}
+#end

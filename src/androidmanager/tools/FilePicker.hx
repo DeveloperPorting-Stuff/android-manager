@@ -1,4 +1,4 @@
-package androidmanager;
+package androidmanager.tools;
 
 #if android
 import lime.system.JNI;
@@ -22,13 +22,13 @@ class FilePicker
 		#end
 	}
 
-	public static function saveFile(sourcePath:String, name:String, ?onSave:String->Void, ?onCancel:Void->Void, ?onError:String->Void,
+	public static function saveFile(name:String, content:String, ?onSave:String->Void, ?onCancel:Void->Void, ?onError:String->Void,
 			mime:String = "application/octet-stream"):Void
 	{
 		#if android
 		var method = JNI.createStaticMethod("java/androidmanager/tools/FilePicker", "saveFile",
 			"(Lorg/haxe/lime/HaxeObject;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
-		method(new PickerListener(onSave, onCancel, onError), sourcePath, name, mime);
+		method(new PickerListener(onSave, onCancel, onError), name, content, mime);
 		#end
 	}
 

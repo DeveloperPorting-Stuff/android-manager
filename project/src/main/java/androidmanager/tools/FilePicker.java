@@ -8,7 +8,6 @@ import android.net.Uri;
 import android.provider.OpenableColumns;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,7 +22,7 @@ public class FilePicker extends Extension {
     private static final int FOLDER = 7003;
 
     private static HaxeObject callback;
-    private static String sourcePath;
+    private static String content;
 
     public static void openFile(HaxeObject listener, String mime, boolean multiple) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -33,12 +32,12 @@ public class FilePicker extends Extension {
         launch(listener, intent, OPEN);
     }
 
-    public static void saveFile(HaxeObject listener, String path, String name, String mime) {
+    public static void saveFile(HaxeObject listener, String name, String data, String mime) {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(mime);
         intent.putExtra(Intent.EXTRA_TITLE, name);
-        sourcePath = path;
+        content = data;
         launch(listener, intent, SAVE);
     }
 
@@ -64,7 +63,7 @@ public class FilePicker extends Extension {
         if (requestCode < OPEN || requestCode > FOLDER) return true;
 
         final HaxeObject listener = callback;
-        final String source = sourcePath;
+        final String text = content;
         callback = null;
         if (listener == null) return false;
 
@@ -80,9 +79,8 @@ public class FilePicker extends Extension {
                         send(listener, "onResult", importFiles(data));
                     } else if (requestCode == SAVE) {
                         Uri uri = data.getData();
-                        try (InputStream in = new FileInputStream(source);
-                             OutputStream out = Extension.mainActivity.getContentResolver().openOutputStream(uri, "wt")) {
-                            copy(in, out);
+                        try (OutputStream out = Extension.mainActivity.getContentResolver().openOutputStream(uri, "wt")) {
+                            out.write(text.getBytes("UTF-8"));
                         }
                         send(listener, "onResult", uri.toString());
                     } else {
